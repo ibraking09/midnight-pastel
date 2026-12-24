@@ -1,0 +1,17 @@
+#!/bin/sh
+# Recolour the Linux console to the palette, then run tuigreet.
+i=0
+for c in 191724 eb6f92 a6da95 f6c177 9ccfd8 c4a7e7 ebbcba e0def4 \
+         6e6a86 eb6f92 a6da95 f6c177 9ccfd8 c4a7e7 ebbcba e0def4; do
+    printf '\033]P%X%s' "$i" "$c"
+    i=$((i + 1))
+done
+printf '\033[2J\033[H'
+
+exec tuigreet \
+    --time --time-format '%A %d %B  ·  %H:%M' \
+    --greeting 'Midnight Pastel' \
+    --remember --asterisks \
+    --sessions /usr/local/share/wayland-sessions \
+    --cmd /usr/local/bin/sway-session \
+    --theme 'border=magenta;text=white;prompt=cyan;time=magenta;action=blue;button=yellow;container=black;input=white'

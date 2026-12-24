@@ -1,0 +1,22 @@
+#!/bin/sh
+# Small NetworkManager menu; advanced settings open nmtui / the editor.
+wifi=$(nmcli radio wifi)
+list=$(nmcli -t -f NAME,TYPE,ACTIVE connection show | awk -F: '$2 !~ /loopback|bridge|tun/')
+# Harmless entries first, so a stray Enter never drops the connection.
+choice=$({
+    printf '%s\n' "$list" | awk -F: 'NF && $NF!="yes" { print "connect: " $1 }'
+    echo 'wi-fi networks'
+    echo 'edit connections'
+    printf '%s\n' "$list" | awk -F: '$NF=="yes" { print "disconnect: " $1 }'
+    if [ "$wifi" = enabled ]; then echo 'wi-fi off'; else echo 'wi-fi on'; fi
+} | fuzzel --dmenu --width 40 --prompt 'network > ') || exit 0
+
+run() { out=$("$@" 2>&1) || notify-send -u critical 'Network' "$out"; }
+case $choice in
+    'connect: '*) run nmcli connection up id "${choice#connect: }" ;;
+    'disconnect: '*) run nmcli connection down id "${choice#disconnect: }" ;;
+    'wi-fi off') run nmcli radio wifi off ;;
+    'wi-fi on') run nmcli radio wifi on ;;
+    'wi-fi networks') exec kitty -e nmtui-connect ;;
+    'edit connections') exec nm-connection-editor ;;
+esac

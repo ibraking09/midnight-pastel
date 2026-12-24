@@ -1,0 +1,3 @@
+# Screen sharing on a 165 Hz monitor: capture at most 60 frames per second.
+[screencast]
+max_fps=60

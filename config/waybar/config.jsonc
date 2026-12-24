@@ -1,0 +1,84 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 26,
+    "spacing": 0,
+
+    "modules-left": ["sway/workspaces", "sway/mode"],
+    "modules-center": ["clock"],
+    "modules-right": ["privacy", "mpris", "bluetooth", "pulseaudio", "network", "memory", "tray"],
+
+    "sway/workspaces": {
+        "disable-scroll": true,
+        "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [] }
+    },
+    "sway/mode": { "format": "{}" },
+
+    "clock": {
+        "interval": 60,
+        "format": "{:%a %d %b  ·  %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "format": { "today": "<span color='#c4a7e7'><b>{}</b></span>" }
+        }
+    },
+
+    "privacy": {
+        "icon-size": 14,
+        "modules": [
+            { "type": "screenshare" },
+            { "type": "audio-in" }
+        ]
+    },
+
+    "mpris": {
+        "format": "{dynamic}",
+        "format-paused": "paused: {dynamic}",
+        "format-stopped": "",
+        "dynamic-order": ["title", "artist"],
+        "dynamic-len": 36,
+        "tooltip-format": "{player}: {title}\n{artist}\n{album}"
+    },
+
+    "bluetooth": {
+        "format": "",
+        "format-disabled": "",
+        "format-off": "",
+        "format-on": "",
+        "format-connected": "bt {num_connections}",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "on-click": "~/.config/sway/scripts/bluetooth"
+    },
+
+    "pulseaudio": {
+        "format": "vol {volume}%",
+        "format-muted": "muted",
+        "tooltip-format": "{desc}",
+        "scroll-step": 5,
+        "max-volume": 100,
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    "network": {
+        "interval": 10,
+        "format-ethernet": "eth",
+        "format-wifi": "wifi {signalStrength}%",
+        "format-linked": "no ip",
+        "format-disconnected": "offline",
+        "tooltip-format": "{ifname}  {ipaddr}/{cidr}\ngateway {gwaddr}\ndown {bandwidthDownBytes}  up {bandwidthUpBytes}",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname}  {ipaddr}/{cidr}\ndown {bandwidthDownBytes}  up {bandwidthUpBytes}",
+        "on-click": "~/.config/sway/scripts/network"
+    },
+
+    "memory": {
+        "interval": 10,
+        "format": "ram {used:0.1f}/{total:0.0f}G",
+        "tooltip-format": "RAM  {used:0.1f} of {total:0.1f} GiB ({percentage}%)\nfree {avail:0.1f} GiB\nswap {swapUsed:0.1f} of {swapTotal:0.1f} GiB",
+        "on-click": "kitty -e btop"
+    },
+
+    "tray": { "icon-size": 15, "spacing": 8 }
+}

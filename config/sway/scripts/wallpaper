@@ -1,0 +1,15 @@
+#!/bin/sh
+# wallpaper --pick | wallpaper FILE
+dir="$HOME/Pictures/Wallpapers"
+link="$HOME/.local/state/midnight-pastel/wallpaper"
+
+if [ "$1" = "--pick" ]; then
+    name=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' |
+        sort | fuzzel --dmenu --prompt 'wallpaper > ') || exit 0
+    file="$dir/$name"
+else
+    file=$1
+fi
+[ -f "$file" ] || exit 1
+ln -sfn "$(realpath "$file")" "$link"
+swaymsg "output * bg \"$link\" fill #191724" >/dev/null

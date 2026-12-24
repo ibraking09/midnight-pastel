@@ -1,0 +1,18 @@
+#!/bin/sh
+# screenshot region|output|window
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+case $1 in
+    region) geom=$(slurp -b 19172466 -c c4a7e7ff -w 2) || exit 0
+            grim -g "$geom" "$file" ;;
+    output) grim -o "$(swaymsg -t get_outputs | jq -r '.[] | select(.focused).name')" "$file" ;;
+    window) geom=$(swaymsg -t get_tree | jq -r '.. | select(.focused? and .pid?) | .rect | "\(.x),\(.y) \(.width)x\(.height)"')
+            [ -n "$geom" ] || exit 0
+            grim -g "$geom" "$file" ;;
+    *) exit 2 ;;
+esac || { notify-send -u critical 'Screenshot failed'; exit 1; }
+
+wl-copy --type image/png < "$file"
+notify-send -i "$file" 'Screenshot saved' "${file##*/}"

@@ -1,0 +1,4 @@
+# Copied to conf.d/90-local.conf on install and never overwritten.
+# List monitor names and modes with: swaymsg -t get_outputs
+#output DP-1 mode 2560x1440@165Hz
+#input type:keyboard xkb_layout us

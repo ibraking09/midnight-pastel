@@ -1,0 +1,6 @@
+#!/bin/sh
+# Clipboard history starts empty at each login, then records until logout.
+# Started once by Sway (exec, so a config reload does not run it again).
+rm -f "${CLIPHIST_DB_PATH:-${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/db}"
+wl-paste --type text --watch cliphist store &
+exec wl-paste --type image --watch cliphist store

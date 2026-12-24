@@ -1,0 +1,6 @@
+#!/bin/sh
+# workspace-step -1|1: neighbouring workspace, stopping at 1 and 4.
+cur=$(swaymsg -t get_workspaces | jq -r '.[] | select(.focused).num')
+n=$((cur + $1))
+[ "$n" -ge 1 ] && [ "$n" -le 4 ] &&
+    swaymsg -q "workspace --no-auto-back-and-forth number $n"

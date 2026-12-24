@@ -1,0 +1,9 @@
+#!/bin/sh
+# Alt+Tab: focus the next window on this workspace, tiled or floating.
+id=$(swaymsg -t get_tree | jq -r '
+    first(.. | select(.type? == "workspace" and any(..; .focused? == true)))
+    | [.. | select(.pid?)] as $w
+    | select($w | length > 0)
+    | (($w | map(.focused) | index(true)) // -1) as $i
+    | $w[($i + 1) % ($w | length)].id')
+[ -n "$id" ] && swaymsg -q "[con_id=$id] focus"

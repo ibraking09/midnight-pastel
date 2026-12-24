@@ -1,0 +1,11 @@
+# Midnight Pastel: vanilla Sway.
+# Machine-specific settings (monitor, keyboard layout) go in conf.d/90-local.conf.
+
+set $mod Mod4
+set $scripts ~/.config/sway/scripts
+set $term kitty
+set $menu fuzzel
+set $lock swaylock -f
+
+include ~/.config/sway/conf.d/*.conf
+include /etc/sway/config.d/*

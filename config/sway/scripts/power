@@ -1,0 +1,37 @@
+#!/bin/sh
+# Session menu. Letters l s e r p, or arrows and Enter. Log out, restart and
+# shut down ask again: press the same letter a second time, or choose yes.
+menu() {
+    fuzzel --config "$HOME/.config/fuzzel/power.ini" --dmenu --only-match \
+        --width 24 --lines "$1" --prompt "$2"
+}
+# $1 = question, $2 = exit status of the letter that was pressed
+confirm() {
+    answer=$(printf 'no\nyes\n' | menu 2 "$1? ")
+    case $? in
+        0) [ "$answer" = yes ] ;;
+        "$2") true ;;
+        *) false ;;
+    esac
+}
+
+choice=$(printf '%s\n' 'l  lock' 's  suspend' 'e  log out' 'r  restart' 'p  shut down' |
+    menu 5 'power > ')
+# 10..14 are the letter keys bound in power.ini
+case $? in
+    0) ;;
+    10) choice='l  lock' ;;
+    11) choice='s  suspend' ;;
+    12) choice='e  log out' ;;
+    13) choice='r  restart' ;;
+    14) choice='p  shut down' ;;
+    *) exit 0 ;;
+esac
+
+case $choice in
+    l*) swaylock -f ;;
+    s*) systemctl suspend ;;  # swayidle locks first (before-sleep)
+    e*) confirm 'log out' 12 && swaymsg exit ;;
+    r*) confirm 'restart' 13 && systemctl reboot ;;
+    p*) confirm 'shut down' 14 && systemctl poweroff ;;
+esac

@@ -1,0 +1,13 @@
+#!/bin/sh
+# SIGKILL the focused application after confirmation. Unsaved work is lost.
+win=$(swaymsg -t get_tree | jq -r 'first(.. | select(.focused? and .pid?))
+    | "\(.pid) \(.app_id // .window_properties.class // "window")"')
+[ -n "$win" ] || exit 0
+pid=${win%% *}
+name=${win#* }
+# never take down the compositor or every X11 app at once
+case $(cat "/proc/$pid/comm" 2>/dev/null) in sway | Xwayland | '') exit 1 ;; esac
+
+answer=$(printf 'no\nyes\n' |
+    fuzzel --dmenu --only-match --width 44 --lines 2 --prompt "force-kill $name? ") || exit 0
+[ "$answer" = yes ] && kill -9 "$pid"

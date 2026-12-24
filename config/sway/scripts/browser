@@ -1,0 +1,4 @@
+#!/bin/sh
+# Helium if it is installed, otherwise Firefox.
+command -v helium-browser >/dev/null && exec helium-browser
+exec firefox

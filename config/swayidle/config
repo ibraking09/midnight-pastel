@@ -1,0 +1,9 @@
+# Lock before suspend, and on `loginctl lock-session`.
+before-sleep 'swaylock -f'
+lock 'swaylock -f'
+
+# Lock after 10 minutes, screens off after 11.
+# The suspend line is optional; uncomment it if you want it.
+timeout 600 'swaylock -f'
+timeout 660 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
+#timeout 1800 'systemctl suspend'

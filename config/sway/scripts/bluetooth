@@ -1,0 +1,24 @@
+#!/bin/sh
+# Power toggle and connect/disconnect paired devices; pairing via blueman.
+if bluetoothctl show | grep -q 'Powered: yes'; then power='power off'; else power='power on'; fi
+connected=$(bluetoothctl devices Connected | awk '{print $2}')
+
+choice=$({
+    bluetoothctl devices Paired | while read -r _ mac name; do
+        case $connected in
+            *"$mac"*) echo "disconnect: $name [$mac]" ;;
+            *) echo "connect: $name [$mac]" ;;
+        esac
+    done
+    echo 'manage devices'
+    echo "$power"
+} | fuzzel --dmenu --width 46 --prompt 'bluetooth > ') || exit 0
+
+mac=${choice##*\[}; mac=${mac%\]}
+run() { out=$("$@" 2>&1) || notify-send -u critical 'Bluetooth' "$out"; }
+case $choice in
+    'connect: '*) run bluetoothctl connect "$mac" ;;
+    'disconnect: '*) run bluetoothctl disconnect "$mac" ;;
+    'power off' | 'power on') run bluetoothctl power "${choice#power }" ;;
+    'manage devices') exec blueman-manager ;;
+esac

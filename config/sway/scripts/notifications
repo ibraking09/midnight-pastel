@@ -1,0 +1,6 @@
+#!/bin/sh
+# Current and past notifications, newest first (read-only; Esc closes).
+list=$({ makoctl list -j; makoctl history -j; } |
+    jq -r '.[] | [.summary, .body] | map(select(. != "")) | join(": ") | gsub("\n"; " ")')
+printf '%s\n' "${list:-no notifications}" |
+    fuzzel --dmenu --width 70 --prompt 'notifications > ' > /dev/null

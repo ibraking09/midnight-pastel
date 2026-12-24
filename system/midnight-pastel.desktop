@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Sway (Midnight Pastel)
+Comment=Sway with the Midnight Pastel session environment
+Exec=/usr/local/bin/sway-session
+Type=Application
+DesktopNames=sway;wlroots

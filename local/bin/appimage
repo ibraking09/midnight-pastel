@@ -1,0 +1,237 @@
+#!/usr/bin/env -S python3 -I
+"""AppImages as launcher apps (Fuzzel reads the entries this writes).
+
+  appimage add FILE.AppImage...   move to ~/Applications and add to the launcher
+  appimage remove NAME            take out of the launcher (asks before deleting the file)
+  appimage list
+
+The app entry and icon are read out of the AppImage's embedded squashfs with 7z:
+the AppImage is never run to install it. `add` a newer download to replace the
+old one in place. Adapted from the kiri-appimage script in KIRI (github.com/ibraking09/kiri, MIT).
+"""
+import configparser, os, pathlib, re, shlex, shutil, struct, subprocess, sys, tempfile
+
+HOME = pathlib.Path.home()
+APPS_DIR = HOME / "Applications"
+DATA = pathlib.Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+ENTRIES = DATA / "applications"
+HICOLOR = DATA / "icons/hicolor"
+MARK = "X-UserAppImage"
+
+
+def die(msg):
+    sys.exit(f"appimage: {msg}")
+
+
+def squashfs_offset(path):
+    """the squashfs starts right after the runtime ELF (end of its section headers)"""
+    with open(path, "rb") as f:
+        head = f.read(64)
+        if len(head) < 64 or head[:4] != b"\x7fELF" or head[4] != 2:
+            die(f"{path.name} is not a 64-bit AppImage")
+        shoff, = struct.unpack_from("<Q", head, 0x28)
+        shentsize, shnum = struct.unpack_from("<HH", head, 0x3A)
+        off = shoff + shentsize * shnum
+        f.seek(off)
+        if f.read(4) != b"hsqs":
+            die(f"{path.name}: no squashfs found (type-1 AppImages aren't supported)")
+    return off
+
+
+def extract(path, work):
+    """top level + usr/share/{applications,icons}: enough to find the entry and icon"""
+    sq = work / "fs.sqfs"
+    offset = squashfs_offset(path)
+    with open(path, "rb") as src, open(sq, "wb") as dst:
+        src.seek(offset)
+        shutil.copyfileobj(src, dst, 1 << 20)
+    root = work / "root"
+    for pat, rec in (("*", "-r-"), ("usr/share/applications/*", "-r"), ("usr/share/icons/*", "-r")):
+        subprocess.run(["7z", "x", "-y", "-bso0", "-bse0", "-bsp0", f"-o{root}", str(sq), pat, rec], check=False)
+    sq.unlink()
+    return root
+
+
+def inside(root, p):
+    """follow symlinks, keeping absolute targets inside the extracted tree"""
+    for _ in range(10):
+        if not p.is_symlink():
+            break
+        t = os.readlink(p)
+        p = root / t.lstrip("/") if t.startswith("/") else p.parent / t
+    p = p.resolve()
+    return p if p.is_file() and root.resolve() in p.parents else None
+
+
+def find_entry(root):
+    cands = sorted(root.glob("*.desktop")) + sorted(root.glob("usr/share/applications/*.desktop"))
+    for c in cands:
+        if (f := inside(root, c)):
+            return f
+    die("no .desktop entry inside the AppImage")
+
+
+def find_icon(root, name):
+    exts = (".png", ".svg")
+    name = os.path.basename(name)
+    cands = [root / (name + e) for e in exts]
+    sized = []
+    for e in exts:
+        for p in root.glob(f"usr/share/icons/hicolor/*/apps/*{e}"):
+            if p.stem != name:
+                continue
+            d = p.parent.parent.name
+            m = re.match(r"(\d+)x\d+", d)
+            sized.append((10_000 if d == "scalable" else int(m.group(1)) if m else 0, p))
+    cands += [p for _, p in sorted(sized, reverse=True)] + [root / ".DirIcon"]
+    for c in cands:
+        if (f := inside(root, c)):
+            return f
+    return None
+
+
+def install_icon(src, key):
+    """copy a PNG or SVG into the user's hicolor theme; returns the icon name"""
+    with open(src, "rb") as f:
+        head = f.read(256)
+    if head[:8] == b"\x89PNG\r\n\x1a\n":
+        width, = struct.unpack_from(">I", head, 16)
+        size = width if width in (16, 22, 24, 32, 48, 64, 96, 128, 256, 512) else 256
+        sub, ext = f"{size}x{size}", ".png"
+    elif b"<svg" in head or head.lstrip().startswith(b"<?xml"):
+        sub, ext = "scalable", ".svg"
+    else:
+        return "application-x-executable"
+    out = HICOLOR / sub / "apps"
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, out / f"appimage-{key}{ext}")
+    return f"appimage-{key}"
+
+
+def remove_icons(key):
+    for p in HICOLOR.glob(f"*/apps/appimage-{key}.*"):
+        p.unlink()
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "app"
+
+
+def read_entry(path):
+    cp = configparser.RawConfigParser(strict=False, interpolation=None, delimiters=("=",))
+    cp.optionxform = str
+    cp.read(path, encoding="utf-8")
+    return cp
+
+
+def quote(arg):
+    """quote one Exec argument the way the Desktop Entry spec wants it"""
+    if not re.search(r"""[\s"'\\><~|&;$*?#()`]""", arg):
+        return arg
+    return '"' + re.sub(r'(["`$\\])', r"\\\1", arg) + '"'
+
+
+def exec_line(dest, cmd):
+    """the AppImage's own arguments, with its program swapped for the stored file.
+    GTK_USE_PORTAL=1: bundled GTK3 apps then use the system file picker."""
+    parts = shlex.split(cmd) if cmd else ["AppRun", "%U"]
+    if parts and parts[0] == "env":
+        parts = parts[1:]
+        while parts and "=" in parts[0]:
+            parts = parts[1:]
+    return " ".join(["env", "GTK_USE_PORTAL=1", quote(str(dest))] + [quote(a) for a in parts[1:]])
+
+
+def add(src):
+    src = pathlib.Path(src).expanduser().resolve()
+    if not src.is_file():
+        die(f"not a file: {src}")
+    cache = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as w:
+        root = extract(src, pathlib.Path(w))
+        cp = read_entry(find_entry(root))
+        if "Desktop Entry" not in cp:
+            die("the AppImage's .desktop file has no [Desktop Entry]")
+        e = cp["Desktop Entry"]
+        name = e.get("Name") or src.stem
+        key = slug(name)
+        icon_src = find_icon(root, e.get("Icon", ""))
+
+        APPS_DIR.mkdir(exist_ok=True)
+        dest = APPS_DIR / ((re.sub(r"[^A-Za-z0-9]+", "", name) or key) + ".AppImage")
+        if src != dest:
+            shutil.move(src, dest)
+        dest.chmod(0o755)
+
+        remove_icons(key)
+        icon = install_icon(icon_src, key) if icon_src else "application-x-executable"
+
+    out = configparser.RawConfigParser(interpolation=None, delimiters=("=",))
+    out.optionxform = str
+    for sec in cp.sections():
+        if sec != "Desktop Entry" and not sec.startswith("Desktop Action "):
+            continue
+        out.add_section(sec)
+        for k, v in cp[sec].items():
+            # DBusActivatable would start the app without going through Exec
+            if k.startswith("X-AppImage") or k in ("TryExec", "DBusActivatable", "Path"):
+                continue
+            out[sec][k] = exec_line(dest, v) if k == "Exec" else v
+    d = out["Desktop Entry"]
+    d["Icon"] = icon
+    d["TryExec"] = str(dest)
+    if "Exec" not in d:
+        d["Exec"] = exec_line(dest, "")
+    d[MARK] = "true"
+    ENTRIES.mkdir(parents=True, exist_ok=True)
+    path = ENTRIES / f"appimage-{key}.desktop"
+    with open(path, "w", encoding="utf-8") as f:
+        out.write(f, space_around_delimiters=False)
+    refresh_database()
+    print(f"added {name}: {dest}  (entry {path.name}, icon {icon})")
+
+
+def refresh_database():
+    if shutil.which("update-desktop-database"):
+        subprocess.run(["update-desktop-database", str(ENTRIES)], check=False)
+
+
+def entries():
+    for p in sorted(ENTRIES.glob("appimage-*.desktop")):
+        cp = read_entry(p)
+        if cp.has_option("Desktop Entry", MARK):
+            yield p, cp["Desktop Entry"]
+
+
+def remove(name):
+    key = slug(name.removeprefix("appimage-"))
+    for p, e in entries():
+        if p.stem == f"appimage-{key}" or slug(e.get("Name", "")) == key:
+            app = pathlib.Path(e.get("TryExec", ""))
+            p.unlink()
+            remove_icons(p.stem.removeprefix("appimage-"))
+            refresh_database()
+            print(f"removed {e.get('Name')} from the launcher")
+            if app.is_file() and input(f"also delete {app}? [y/N] ").strip().lower() == "y":
+                app.unlink()
+                print("deleted")
+            return
+    die(f"no AppImage entry called {name!r} (see: appimage list)")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) >= 2 and a[0] == "add":
+        if not shutil.which("7z"):
+            die("7z is missing: sudo pacman -S 7zip")
+        for f in a[1:]:
+            add(f)
+    elif len(a) == 2 and a[0] == "remove":
+        remove(a[1])
+    elif a == ["list"]:
+        for p, e in entries():
+            print(f"{e.get('Name'):30} {e.get('TryExec')}")
+    else:
+        print(__doc__.strip())
+        sys.exit(1)

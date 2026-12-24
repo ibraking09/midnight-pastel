@@ -1,0 +1,55 @@
+@define-color base     #191724;
+@define-color surface  #26233a;
+@define-color lavender #c4a7e7;
+@define-color rose     #ebbcba;
+@define-color frost    #9ccfd8;
+@define-color gold     #f6c177;
+@define-color sage     #a6da95;
+@define-color text     #e0def4;
+@define-color muted    #6e6a86;
+@define-color love     #eb6f92;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background: @base;
+    color: @text;
+    border-bottom: 1px solid @surface;
+}
+
+#workspaces button {
+    padding: 0 10px;
+    color: @muted;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+}
+#workspaces button:not(.empty):not(.persistent) { color: @text; }
+#workspaces button.focused { color: @lavender; border-bottom-color: @lavender; }
+#workspaces button.urgent  { color: @love; border-bottom-color: @love; }
+#workspaces button:hover   { background: @surface; }
+
+#mode { color: @gold; padding: 0 10px; }
+
+#privacy, #mpris, #bluetooth, #pulseaudio, #network, #memory, #tray {
+    padding: 0 10px;
+    border-left: 1px solid @surface;
+}
+#privacy    { color: @love; }
+#mpris      { color: @rose; }
+#bluetooth  { color: @lavender; }
+#pulseaudio { color: @gold; }
+#pulseaudio.muted { color: @muted; }
+#network    { color: @sage; }
+#network.disconnected { color: @love; }
+#memory     { color: @frost; }
+
+tooltip { background: @base; border: 1px solid @lavender; }
+tooltip label { color: @text; }

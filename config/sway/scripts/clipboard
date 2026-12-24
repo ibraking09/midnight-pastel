@@ -1,0 +1,16 @@
+#!/bin/sh
+# Clipboard history: Enter copies, Delete removes the entry (menu stays open).
+while :; do
+    choice=$({ cliphist list; echo 'clear history'; } |
+        fuzzel --config "$HOME/.config/fuzzel/clipboard.ini" --dmenu --prompt 'clip > ' --width 70)
+    case $? in
+        0) break ;;
+        10) [ "$choice" = 'clear history' ] || printf '%s\n' "$choice" | cliphist delete ;;
+        *) exit 0 ;;
+    esac
+done
+if [ "$choice" = 'clear history' ]; then
+    cliphist wipe
+else
+    printf '%s\n' "$choice" | cliphist decode | wl-copy
+fi

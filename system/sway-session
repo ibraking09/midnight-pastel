@@ -1,0 +1,30 @@
+#!/bin/sh
+# Start Sway with its session environment. Also usable from a TTY.
+# Log: journalctl --user -t sway   (or: journalctl -t sway)
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_DESKTOP=sway
+export XDG_SESSION_TYPE=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export QT_QPA_PLATFORM="wayland;xcb"
+export _JAVA_AWT_WM_NONREPARENTING=1
+
+# greetd starts this without Flatpak's folders in XDG_DATA_DIRS, so apps and
+# links (roblox-player:) from Flatpaks are not found otherwise.
+[ -r /etc/profile.d/flatpak.sh ] && . /etc/profile.d/flatpak.sh
+
+# NVIDIA's driver needs these, and Sway has to be told to accept it.
+gpu_flag=
+if [ -e /sys/module/nvidia_drm ]; then
+    export LIBVA_DRIVER_NAME=nvidia NVD_BACKEND=direct
+    gpu_flag=--unsupported-gpu
+fi
+
+# Clear anything left over from a previous session (portals included).
+systemctl --user stop sway-session.target graphical-session.target 2>/dev/null
+
+systemd-cat --identifier=sway sway $gpu_flag "$@"
+status=$?
+
+systemctl --user stop sway-session.target
+systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY SWAYSOCK
+exit $status
