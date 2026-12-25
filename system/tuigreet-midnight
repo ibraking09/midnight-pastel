@@ -9,9 +9,9 @@ done
 printf '\033[2J\033[H'
 
 exec tuigreet \
-    --time --time-format '%A %d %B  ·  %H:%M' \
-    --greeting 'Midnight Pastel' \
+    --time --time-format '%H:%M' \
+    --width 40 --container-padding 2 \
     --remember --asterisks \
     --sessions /usr/local/share/wayland-sessions \
     --cmd /usr/local/bin/sway-session \
-    --theme 'border=magenta;text=white;prompt=cyan;time=magenta;action=blue;button=yellow;container=black;input=white'
+    --theme 'border=magenta;text=white;prompt=white;time=magenta;action=white;button=magenta;container=black;input=white'
