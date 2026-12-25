@@ -104,10 +104,10 @@ done < <(find "$repo/config" -type f -print0 | sort -z)
 put "$repo/local/bin/appimage" "$HOME/.local/bin/appimage"
 ((apps)) && put "$repo/local/share/applications/micro.desktop" "$HOME/.local/share/applications/micro.desktop"
 
-# Super+F1 shows the keybinding section of the README
+# Super+F1 opens the keybinding reference
 if ! ((dry)); then
     mkdir -p "$HOME/.config/midnight-pastel"
-    awk '/^## Keybindings/{p=1; print; next} /^## /{p=0} p' "$repo/README.md" >"$HOME/.config/midnight-pastel/keys.md"
+    cat "$repo/docs/keybindings.md" >"$HOME/.config/midnight-pastel/keys.md"
 fi
 
 # Settings for this machine only: created once, never overwritten
