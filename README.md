@@ -198,9 +198,13 @@ Screenshots go to `~/Pictures/Screenshots` and the clipboard, recordings to
 ### Audio and media
 | Keys | Action |
 |---|---|
+| Super+d | Audio device picker |
 | Volume and media keys | As labelled |
 | Super+Alt+Up, Down, m | Volume up, down, mute |
 | Super+Alt+Space, Left, Right | Play or pause, previous, next |
+
+Left-click the Waybar volume indicator to open the picker, middle-click for
+the full mixer, or right-click to toggle mute.
 
 ### Terminal
 | Keys | Action |

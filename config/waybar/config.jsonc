@@ -55,10 +55,11 @@
     "pulseaudio": {
         "format": "vol {volume}%",
         "format-muted": "muted",
-        "tooltip-format": "{desc}",
+        "tooltip-format": "{desc}\nClick: audio devices · Middle-click: mixer\nRight-click: mute",
         "scroll-step": 5,
         "max-volume": 100,
-        "on-click": "pavucontrol",
+        "on-click": "~/.config/sway/scripts/audio-devices",
+        "on-click-middle": "pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
 

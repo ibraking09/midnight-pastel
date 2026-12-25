@@ -1,0 +1,46 @@
+#!/bin/sh
+# Pick the default output or microphone using the same Fuzzel theme as wallpaper.
+fail() {
+    notify-send -u critical 'Audio devices' "$1"
+    exit 1
+}
+
+info=$(pactl -f json info 2>&1) || fail "$info"
+sinks=$(pactl -f json list sinks 2>&1) || fail "$sinks"
+sources=$(pactl -f json list sources 2>&1) || fail "$sources"
+
+devices=$(printf '%s\n' "$info" "$sinks" "$sources" | jq -cs '
+    def available:
+        (.ports // []) | length == 0 or any(.[]; .availability != "not available");
+
+    def rows($kind; $label; $default):
+        map(select(available) | . as $device
+            | (if (.active_port // "" | startswith("hdmi-output")) then
+                   .description | sub("^.* \\[(?<display>[^][]+)\\]$"; "\(.display) (HDMI)")
+               else .description end) as $description
+            | {
+                kind: $kind,
+                name: $device.name,
+                current: ($device.name == $default),
+                label: "\($label) · \($description | gsub("[\r\n\t]"; " "))"
+            })
+        | sort_by(.current | not);
+
+    . as [$info, $sinks, $sources]
+    | ($sinks | rows("sink"; "Output"; $info.default_sink_name)) +
+      ($sources | map(select(.properties."device.class" != "monitor"))
+                | rows("source"; "Mic   "; $info.default_source_name))
+') || fail 'Could not list audio devices.'
+[ "$devices" != '[]' ] || fail 'No audio outputs or microphones are available.'
+
+selection=$(printf '%s\n' "$devices" |
+    jq -r '.[] | (if .current then "✓ " else "  " end) + .label' |
+    fuzzel --dmenu --index --only-match --no-sort --width 50 --prompt 'audio > ') || exit 0
+case "$selection" in
+    '' | *[!0-9]*) exit 0 ;;
+esac
+
+device=$(printf '%s\n' "$devices" | jq -ce --argjson index "$selection" '.[$index]') || exit 0
+kind=$(printf '%s\n' "$device" | jq -r '.kind')
+name=$(printf '%s\n' "$device" | jq -r '.name')
+result=$(pactl "set-default-$kind" "$name" 2>&1) || fail "$result"
