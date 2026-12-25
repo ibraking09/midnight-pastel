@@ -224,8 +224,10 @@ windows and Steam or Gamescope games hold this off.
 
 ## Wallpapers and credits
 
-Eleven wallpapers are included, each with its artist and licence in
-[CREDITS.md](CREDITS.md). The night cityscape in the screenshots is by
+The [`wallpapers/`](wallpapers/) folder includes the original set listed in
+[CREDITS.md](CREDITS.md) and my desktop collection, with attribution and
+private-use notes in [SOURCES.md](wallpapers/SOURCES.md).
+The night cityscape in the screenshots is by
 [CraftPix.net](https://opengameart.org/content/night-city-pixel-art-background)
 (OGA-BY 3.0). Drop your own images into `~/Pictures/Wallpapers` and they show up
 in the picker.

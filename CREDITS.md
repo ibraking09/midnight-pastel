@@ -2,9 +2,14 @@
 
 ## Wallpapers
 
-These are other people's work and are not covered by this repository's MIT
-license. Each was resized or cropped to 2560x1440; layered pixel art was
-flattened into one image. None is AI-generated.
+The wallpapers are not covered by this repository's MIT license.
+[Wallpaper sources and licences][wallpaper-sources] lists the additional desktop
+collection, including images for private use only.
+
+[wallpaper-sources]: https://github.com/ibraking09/midnight-pastel/blob/main/wallpapers/SOURCES.md
+
+Each image in the table below was resized or cropped to 2560x1440; layered
+pixel art was flattened into one image. None is AI-generated.
 
 | File in `wallpapers/` | Artist | Licence | Source |
 |---|---|---|---|
