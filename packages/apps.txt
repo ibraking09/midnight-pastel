@@ -1,11 +1,9 @@
 helium-browser-bin
-firefox
 mpv
 loupe
 file-roller
 thunar-archive-plugin
 7zip
-micro
 python
 yt-dlp
 fuse2
