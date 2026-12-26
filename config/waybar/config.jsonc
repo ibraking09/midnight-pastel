@@ -1,12 +1,12 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 26,
-    "spacing": 0,
+    "height": 30,
+    "spacing": 6,
 
     "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-center": ["clock"],
-    "modules-right": ["privacy", "mpris", "bluetooth", "pulseaudio", "network", "memory", "tray"],
+    "modules-right": ["privacy", "mpris", "group/controls", "memory", "tray"],
 
     "sway/workspaces": {
         "disable-scroll": true,
@@ -25,7 +25,7 @@
     },
 
     "privacy": {
-        "icon-size": 14,
+        "icon-size": 16,
         "modules": [
             { "type": "screenshare" },
             { "type": "audio-in" }
@@ -34,27 +34,41 @@
 
     "mpris": {
         "format": "{dynamic}",
-        "format-paused": "paused: {dynamic}",
+        "format-paused": "Paused · {dynamic}",
         "format-stopped": "",
         "dynamic-order": ["title", "artist"],
-        "dynamic-len": 36,
+        "dynamic-separator": " · ",
+        "title-len": 24,
+        "artist-len": 16,
+        "dynamic-len": 32,
         "tooltip-format": "{player}: {title}\n{artist}\n{album}"
     },
 
+    "group/controls": {
+        "orientation": "horizontal",
+        "modules": ["pulseaudio", "bluetooth", "network"]
+    },
+
     "bluetooth": {
-        "format": "",
-        "format-disabled": "",
-        "format-off": "",
-        "format-on": "",
-        "format-connected": "bt {num_connections}",
-        "tooltip-format-connected": "{device_enumerate}",
+        "format": "BT",
+        "format-disabled": "BT off",
+        "format-off": "BT off",
+        "format-on": "BT",
+        "format-connected": "BT {num_connections}",
+        "format-no-controller": "BT n/a",
+        "tooltip-format": "Bluetooth\nClick: Bluetooth menu",
+        "tooltip-format-disabled": "Bluetooth is disabled\nClick: Bluetooth menu",
+        "tooltip-format-off": "Bluetooth is off\nClick: Bluetooth menu",
+        "tooltip-format-on": "Bluetooth is on · no devices connected\nClick: Bluetooth menu",
+        "tooltip-format-connected": "Bluetooth · connected devices\n{device_enumerate}\nClick: Bluetooth menu",
+        "tooltip-format-no-controller": "No Bluetooth adapter found",
         "tooltip-format-enumerate-connected": "{device_alias}",
         "on-click": "~/.config/sway/scripts/bluetooth"
     },
 
     "pulseaudio": {
-        "format": "vol {volume}%",
-        "format-muted": "muted",
+        "format": "Vol {volume}%",
+        "format-muted": "Muted",
         "tooltip-format": "{desc}\nClick: audio devices · Middle-click: mixer\nRight-click: mute",
         "scroll-step": 5,
         "max-volume": 100,
@@ -65,10 +79,10 @@
 
     "network": {
         "interval": 10,
-        "format-ethernet": "eth",
-        "format-wifi": "wifi {signalStrength}%",
-        "format-linked": "no ip",
-        "format-disconnected": "offline",
+        "format-ethernet": "LAN",
+        "format-wifi": "Wi-Fi {signalStrength}%",
+        "format-linked": "No IP",
+        "format-disconnected": "Offline",
         "tooltip-format": "{ifname}  {ipaddr}/{cidr}\ngateway {gwaddr}\ndown {bandwidthDownBytes}  up {bandwidthUpBytes}",
         "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname}  {ipaddr}/{cidr}\ndown {bandwidthDownBytes}  up {bandwidthUpBytes}",
         "on-click": "~/.config/sway/scripts/network"
@@ -76,7 +90,7 @@
 
     "memory": {
         "interval": 10,
-        "format": "ram {used:0.1f}/{total:0.0f}G",
+        "format": "RAM {percentage}%",
         "tooltip-format": "RAM  {used:0.1f} of {total:0.1f} GiB ({percentage}%)\nfree {avail:0.1f} GiB\nswap {swapUsed:0.1f} of {swapTotal:0.1f} GiB",
         "on-click": "kitty -e btop"
     },

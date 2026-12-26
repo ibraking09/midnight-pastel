@@ -1,12 +1,13 @@
 @define-color base     #191724;
 @define-color surface  #26233a;
+@define-color hover    #353149;
 @define-color lavender #c4a7e7;
 @define-color rose     #ebbcba;
 @define-color frost    #9ccfd8;
 @define-color gold     #f6c177;
 @define-color sage     #a6da95;
 @define-color text     #e0def4;
-@define-color muted    #6e6a86;
+@define-color muted    #a09bb8;
 @define-color love     #eb6f92;
 
 * {
@@ -26,30 +27,41 @@ window#waybar {
 }
 
 #workspaces button {
-    padding: 0 10px;
-    color: @muted;
+    min-width: 22px;
+    margin: 3px 2px;
+    padding: 0 5px;
+    color: @text;
     background: transparent;
-    border-bottom: 2px solid transparent;
 }
-#workspaces button:not(.empty):not(.persistent) { color: @text; }
-#workspaces button.focused { color: @lavender; border-bottom-color: @lavender; }
-#workspaces button.urgent  { color: @love; border-bottom-color: @love; }
+#workspaces button.empty   { color: @muted; }
 #workspaces button:hover   { background: @surface; }
+#workspaces button.focused { background: @lavender; color: @base; font-weight: bold; }
+#workspaces button.urgent  { background: @love; color: @base; font-weight: bold; }
 
-#mode { color: @gold; padding: 0 10px; }
+.modules-left  { padding-left: 6px; }
+.modules-right { padding-right: 8px; }
 
-#privacy, #mpris, #bluetooth, #pulseaudio, #network, #memory, #tray {
-    padding: 0 10px;
-    border-left: 1px solid @surface;
+#clock, #controls, #memory, #tray, #privacy-item {
+    margin: 3px 0;
+    background: @surface;
 }
-#privacy    { color: @love; }
-#mpris      { color: @rose; }
-#bluetooth  { color: @lavender; }
-#pulseaudio { color: @gold; }
+
+#clock { padding: 0 12px; }
+#mode { color: @gold; padding: 0 8px; }
+#mpris { color: @rose; padding: 0 4px; }
+#privacy-item { color: @love; padding: 0 6px; }
+#controls { padding: 0 3px; }
+
+#bluetooth, #pulseaudio, #network { padding: 0 8px; }
+#bluetooth:hover, #pulseaudio:hover, #network:hover, #memory:hover { background: @hover; }
+#bluetooth.connected { color: @lavender; }
+#bluetooth.off, #bluetooth.disabled, #bluetooth.no-controller,
 #pulseaudio.muted { color: @muted; }
+#pulseaudio { color: @gold; }
 #network    { color: @sage; }
 #network.disconnected { color: @love; }
-#memory     { color: @frost; }
+#memory     { color: @frost; padding: 0 9px; }
+#tray       { padding: 0 7px; }
 
-tooltip { background: @base; border: 1px solid @lavender; }
+tooltip { background: @base; border: 1px solid @hover; }
 tooltip label { color: @text; }
