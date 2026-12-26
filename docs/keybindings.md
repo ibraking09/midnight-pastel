@@ -7,7 +7,8 @@ Super is the Windows key. `Super+F1` opens this list on the desktop.
 | Keys | Action |
 |---|---|
 | Super+Return | Terminal |
-| Super+Space | Launcher (type to search) |
+| Super+Space | Launcher (frequently launched apps first; type to search) |
+| Ctrl+a (in launcher) | Clear the search |
 | Super+e | Files |
 | Super+b | Browser (Helium, or Firefox) |
 | Super+w | Wallpaper picker |
