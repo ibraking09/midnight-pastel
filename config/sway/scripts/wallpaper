@@ -4,8 +4,45 @@ dir="$HOME/Pictures/Wallpapers"
 link="$HOME/.local/state/midnight-pastel/wallpaper"
 
 if [ "$1" = "--pick" ]; then
-    name=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' |
-        sort | fuzzel --dmenu --prompt 'wallpaper > ') || exit 0
+    names=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' | sort)
+    [ -n "$names" ] || exit 0
+
+    index="${XDG_CONFIG_HOME:-$HOME/.config}/sway/wallpaper-categories"
+    [ -r "$index" ] || index=/dev/null
+    grouped=$(printf '%s\n' "$names" | awk '
+        FILENAME != "-" {
+            if ($0 ~ /^\[.+\]$/) {
+                section = substr($0, 2, length($0) - 2)
+                headings[++count] = section
+            } else if (section != "" && $0 != "" && $0 !~ /^#/) {
+                assigned[$0] = section
+            }
+            next
+        }
+        {
+            section = ($0 in assigned) ? assigned[$0] : "Unsorted"
+            entries[section] = entries[section] section "\t" $0 "\n"
+        }
+        END {
+            for (i = 1; i <= count; i++)
+                printf "%s", entries[headings[i]]
+            printf "%s", entries["Unsorted"]
+        }
+    ' "$index" -) || exit 1
+
+    section=$(
+        {
+            printf '%s\n' 'All wallpapers'
+            printf '%s\n' "$grouped" | cut -f1 | uniq
+        } | fuzzel --dmenu --only-match --no-sort --minimal-lines --prompt 'wallpaper category > '
+    ) || exit 0
+
+    if [ "$section" != "All wallpapers" ]; then
+        names=$(printf '%s\n' "$grouped" |
+            awk -F '\t' -v section="$section" '$1 == section { print substr($0, length($1) + 2) }')
+    fi
+    name=$(printf '%s\n' "$names" |
+        fuzzel --dmenu --only-match --no-run-if-empty --prompt "$section > ") || exit 0
     file="$dir/$name"
 else
     file=$1

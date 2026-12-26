@@ -68,8 +68,10 @@ Select a screenshot to open it at full size.
 
 ## Wallpapers
 
-Browse [`wallpapers/`](wallpapers/) for the images in the picker. To add your
-own, drop them into `~/Pictures/Wallpapers` and press `Super+w`.
+Press `Super+w` to browse wallpaper categories or choose **All wallpapers**.
+To add your own, drop them into `~/Pictures/Wallpapers`. New files appear under
+**Unsorted** until you list them in `~/.config/sway/wallpaper-categories`.
+Browse [`wallpapers/`](wallpapers/) for the bundled images.
 
 The city in the screenshots is by
 [CraftPix.net](https://opengameart.org/content/night-city-pixel-art-background)
