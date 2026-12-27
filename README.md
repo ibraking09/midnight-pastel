@@ -1,28 +1,37 @@
 # Midnight Pastel
 
-My Sway setup for CachyOS. I wanted a classic Unix desktop with square windows,
-quiet nighttime colours, and ordinary programs I can configure in a text editor.
+My Sway desktop on CachyOS: square windows, pixel-art nights, and settings I can
+change in a text editor.
 
-[Install](#install) · [Shortcuts](#keybindings) · [Screenshots](#screenshots) ·
-[Wallpapers](#wallpapers) · [Repo layout](#repo-layout)
+[Install](#install) · [Screenshots](#screenshots) · [Keybindings](docs/keybindings.md) ·
+[Wallpapers](#wallpapers)
 
-[![Sway with Waybar, a Kitty terminal, Thunar and btop tiled over a pixel-art city](screenshots/tiled.png)](screenshots/tiled.png)
+[![Sway with Waybar, Kitty and Thunar over a lavender pixel-art skyline](screenshots/overview.png)](screenshots/overview.png)
+
+*Kitty and Thunar over [FisherG’s lavender skyline](CREDITS.md#wallpapers).*
+
+## Screenshots
+
+| App launcher · `Super+Space` | Wallpaper picker · `Super+w` |
+| --- | --- |
+| <a href="screenshots/launcher.png"><img src="screenshots/launcher.png" width="410" alt="Fuzzel searching for a terminal over a blue pixel-art city"></a> | <a href="screenshots/wallpaper-picker.png"><img src="screenshots/wallpaper-picker.png" width="410" alt="The Pixel art wallpaper category with Random from this category selected"></a> |
+
+[Blue desktop](screenshots/desktop.png) · [Tiled layout](screenshots/tiled.png) ·
+[Power menu](screenshots/power.png) · [Lock screen](screenshots/lock.png)
 
 ## Install
 
-On CachyOS, clone the repo and preview the installer before running it.
-If you use NVIDIA, see the [driver notes](#nvidia) first.
+For CachyOS. If you use NVIDIA, see the [driver notes](#nvidia) first.
 
 ```sh
 git clone https://github.com/ibraking09/midnight-pastel.git
 cd midnight-pastel
 ./install.sh --dry-run
-./install.sh
 ```
 
-The default install runs `pacman -Syu --needed`, so it also updates the system.
-Configuration files that will be replaced are backed up to
-`~/.local/state/midnight-pastel/`.
+When the preview looks right, run `./install.sh`. The default install also
+updates the system (`pacman -Syu --needed`) and backs up any configuration files
+it replaces to `~/.local/state/midnight-pastel/`.
 
 - `./install.sh --no-apps` skips the optional application packages.
 - `./install.sh --no-packages` runs the desktop setup without installing packages.
@@ -33,7 +42,10 @@ To try Sway, switch to a text console with `Ctrl+Alt+F3`, sign in, and run:
 sh system/sway-session
 ```
 
-Once that works, you can add the login screen and keyring unlock:
+<details>
+<summary>Optional: login screen and keyring unlock</summary>
+
+Once the Sway session works, you can add greetd and keyring unlock:
 
 ```sh
 sudo sh system/login.sh    # greetd with tuigreet, from the next boot
@@ -41,6 +53,8 @@ sudo sh system/keyring.sh  # unlock gnome-keyring with your login password
 ```
 
 The keyring script backs up the original PAM config to `/etc/greetd/pam.orig`.
+
+</details>
 
 ## Keybindings
 
@@ -56,16 +70,6 @@ or press `Super+F1` to open it on the desktop.
 | `Super+1` to `Super+4` | Switch workspaces |
 | `Super+x` | Open the power menu |
 
-## Screenshots
-
-Select a screenshot to open it at full size.
-
-| Desktop | App launcher |
-|---|---|
-| <a href="screenshots/desktop.png"><img src="screenshots/desktop.png" width="360" alt="Empty workspace with Waybar over a pixel-art city"></a> | <a href="screenshots/launcher.png"><img src="screenshots/launcher.png" width="360" alt="Fuzzel app launcher"></a> |
-| **Power menu** | **Lock screen** |
-| <a href="screenshots/power.png"><img src="screenshots/power.png" width="360" alt="Fuzzel power menu with lock, logout and shutdown options"></a> | <a href="screenshots/lock.png"><img src="screenshots/lock.png" width="360" alt="Swaylock over the city wallpaper"></a> |
-
 ## Wallpapers
 
 Press `Super+w` to browse wallpaper categories or choose **All wallpapers**.
@@ -73,12 +77,9 @@ Choose the first entry to pick a random wallpaper from that list, or press
 `Esc` to go back to the categories.
 To add your own, drop them into `~/Pictures/Wallpapers`. New files appear under
 **Unsorted** until you list them in `~/.config/sway/wallpaper-categories`.
-Browse [`wallpapers/`](wallpapers/) for the bundled images.
-
-The city in the screenshots is by
-[CraftPix.net](https://opengameart.org/content/night-city-pixel-art-background)
-(OGA-BY 3.0). See [CREDITS.md](CREDITS.md) and the
-[desktop collection's source notes](wallpapers/SOURCES.md) for licences.
+Browse [`wallpapers/`](wallpapers/) for the images, or see
+[artist credits](CREDITS.md) and the [wallpaper source notes](wallpapers/SOURCES.md)
+for licences.
 
 ## Repo layout
 

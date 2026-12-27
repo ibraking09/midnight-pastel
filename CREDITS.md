@@ -25,7 +25,10 @@ pixel art was flattened into one image. None is AI-generated.
 [cc0]: https://creativecommons.org/publicdomain/zero/1.0/
 [bysa4]: https://creativecommons.org/licenses/by-sa/4.0/
 
-The screenshots show `pixel-city-windows.png`.
+The main screenshot uses `pixel-lavender-city.png` by FisherG. The wallpaper
+picker uses `pixel-moonlit-water.png` by Quantiset, and the launcher and earlier
+desktop screenshots use `pixel-city-windows.png` by CraftPix.net. Thunar's four
+wallpaper previews show the pixel-art files credited above.
 
 ## Code and design
 
