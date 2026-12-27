@@ -69,6 +69,8 @@ Select a screenshot to open it at full size.
 ## Wallpapers
 
 Press `Super+w` to browse wallpaper categories or choose **All wallpapers**.
+Choose the first entry to pick a random wallpaper from that list, or press
+`Esc` to go back to the categories.
 To add your own, drop them into `~/Pictures/Wallpapers`. New files appear under
 **Unsorted** until you list them in `~/.config/sway/wallpaper-categories`.
 Browse [`wallpapers/`](wallpapers/) for the bundled images.
@@ -150,6 +152,9 @@ adw-gtk3 and Papirus icons.
 
 The screen locks after 10 idle minutes and turns off after 11. Fullscreen
 windows and Steam or Gamescope games hold this off.
+
+Notification popups are muted while a Steam/Proton game, Gamescope, or Sober
+has focus, even in a window. Review missed notifications with `Super+n`.
 
 ## Credits and license
 

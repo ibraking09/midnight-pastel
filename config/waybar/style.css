@@ -41,12 +41,15 @@ window#waybar {
 .modules-left  { padding-left: 6px; }
 .modules-right { padding-right: 8px; }
 
-#clock, #controls, #memory, #tray, #privacy-item {
+#controls, #memory, #tray, #privacy-item {
     margin: 3px 0;
     background: @surface;
 }
 
-#clock { padding: 0 12px; }
+#clock {
+    margin: 3px 0;
+    padding: 0 12px;
+}
 #mode { color: @gold; padding: 0 8px; }
 #mpris { color: @rose; padding: 0 4px; }
 #privacy-item { color: @love; padding: 0 6px; }

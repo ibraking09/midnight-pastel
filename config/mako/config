@@ -23,3 +23,10 @@ text-color=#9ccfd8
 [urgency=critical]
 border-color=#eb6f92
 default-timeout=0
+
+# File notifications received during games straight into history.
+[mode=gaming-dnd]
+invisible=1
+history=1
+default-timeout=1
+ignore-timeout=1

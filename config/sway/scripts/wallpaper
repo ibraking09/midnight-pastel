@@ -30,19 +30,39 @@ if [ "$1" = "--pick" ]; then
         }
     ' "$index" -) || exit 1
 
-    section=$(
-        {
-            printf '%s\n' 'All wallpapers'
-            printf '%s\n' "$grouped" | cut -f1 | uniq
-        } | fuzzel --dmenu --only-match --no-sort --minimal-lines --prompt 'wallpaper category > '
-    ) || exit 0
+    while :; do
+        section=$(
+            {
+                printf '%s\n' 'All wallpapers'
+                printf '%s\n' "$grouped" | cut -f1 | uniq
+            } | fuzzel --dmenu --only-match --no-sort --minimal-lines --prompt 'wallpaper category > '
+        ) || exit 0
 
-    if [ "$section" != "All wallpapers" ]; then
-        names=$(printf '%s\n' "$grouped" |
-            awk -F '\t' -v section="$section" '$1 == section { print substr($0, length($1) + 2) }')
+        choices=$names
+        random_option='Random from all wallpapers'
+        if [ "$section" != "All wallpapers" ]; then
+            choices=$(printf '%s\n' "$grouped" |
+                awk -F '\t' -v section="$section" '$1 == section { print substr($0, length($1) + 2) }')
+            random_option='Random from this category'
+        fi
+        name=$(
+            printf '%s\n' "$random_option" "$choices" |
+                fuzzel --dmenu --only-match --no-sort --no-run-if-empty --prompt "$section > " \
+                    --override='key-bindings.cancel=Control+g Control+c Control+bracketleft' \
+                    --override='key-bindings.custom-1=Escape'
+        )
+        case $? in
+            0) break ;;
+            10) continue ;; # Escape in the wallpaper list
+            *) exit 0 ;;
+        esac
+    done
+    if [ "$name" = "$random_option" ]; then
+        current=$(readlink -f -- "$link")
+        current=${current#"$(realpath -- "$dir")/"}
+        alternatives=$(printf '%s\n' "$choices" | grep -Fvx -- "$current")
+        name=$(printf '%s\n' "${alternatives:-$choices}" | shuf -n 1)
     fi
-    name=$(printf '%s\n' "$names" |
-        fuzzel --dmenu --only-match --no-run-if-empty --prompt "$section > ") || exit 0
     file="$dir/$name"
 else
     file=$1

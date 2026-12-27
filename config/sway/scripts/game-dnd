@@ -1,0 +1,42 @@
+#!/bin/sh
+# Keep notifications in Mako's history while a game has focus.
+
+is_game() { # app_id-or-class pid
+    case $1 in
+        steam_app_*|gamescope|org.vinegarhq.Sober) return 0 ;;
+        steam|Steam|com.valvesoftware.Steam) return 1 ;;
+    esac
+    # Native Steam games can have their own app ID or window class.
+    tr '\0' '\n' 2>/dev/null < "/proc/$2/environ" |
+        grep -Eq '^(SteamAppId|SteamGameId)=[1-9]'
+}
+
+set_dnd() {
+    modes=$(makoctl mode 2>/dev/null) || return 0
+    if printf '%s\n' "$modes" | grep -qx gaming-dnd; then
+        [ "$1" = on ] || makoctl mode -r gaming-dnd
+    elif [ "$1" = on ]; then
+        makoctl mode -a gaming-dnd
+    fi
+}
+
+update() {
+    focus=$(swaymsg -t get_tree | jq -r '
+        .. | objects | select(.focused == true and .pid != null)
+        | [(.app_id // .window_properties.class // "-"), .pid] | @tsv')
+    state=off
+    if [ -n "$focus" ]; then
+        IFS="$(printf '\t')" read -r id pid <<EOF
+$focus
+EOF
+        is_game "$id" "$pid" && state=on
+    fi
+    set_dnd "$state"
+}
+
+trap 'set_dnd off' EXIT
+trap 'exit' HUP INT TERM
+update
+swaymsg -m -t subscribe '["window","workspace"]' |
+    jq --unbuffered -r 'select(.change != "title") | .change' |
+    while read -r _; do update; done
