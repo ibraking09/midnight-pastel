@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=About Xfce
+Exec=xfce4-about
+Icon=org.xfce.about
+OnlyShowIn=XFCE;
+NoDisplay=true

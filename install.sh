@@ -102,7 +102,13 @@ while IFS= read -r -d '' file; do
     put "$file" "$HOME/.config/$rel"
 done < <(find "$repo/config" -type f -print0 | sort -z)
 put "$repo/local/bin/appimage" "$HOME/.local/bin/appimage"
-((apps)) && put "$repo/local/share/applications/micro.desktop" "$HOME/.local/share/applications/micro.desktop"
+for file in "$repo"/local/share/applications/*.desktop; do
+    name=${file##*/}
+    if [[ $name == micro.desktop ]] && ! ((apps)); then
+        continue
+    fi
+    put "$file" "$HOME/.local/share/applications/$name"
+done
 
 # Super+F1 opens the keybinding reference
 if ! ((dry)); then
@@ -190,7 +196,9 @@ if ((apps)); then
     associate org.gnome.Loupe.desktop image/png image/jpeg image/webp image/gif image/svg+xml
     associate mpv.desktop video/mp4 video/x-matroska video/webm audio/mpeg audio/flac audio/ogg
     associate org.gnome.FileRoller.desktop application/zip application/x-7z-compressed application/x-compressed-tar
-    associate micro.desktop text/plain text/markdown application/x-shellscript
+    if command -v micro >/dev/null; then
+        associate micro.desktop text/plain text/markdown application/x-shellscript
+    fi
 fi
 
 if ((dry)); then

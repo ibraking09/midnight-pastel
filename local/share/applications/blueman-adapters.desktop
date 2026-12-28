@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetooth Adapters
+Comment=Set Bluetooth Adapter Properties
+Exec=blueman-adapters
+Icon=blueman-device
+StartupNotify=true
+OnlyShowIn=XFCE;MATE;
+Categories=X-XFCE;Settings;HardwareSettings;X-XFCE-SettingsDialog;GTK;
+X-XfceSettingsName=Bluetooth
+X-XfcePluggable=true
+NoDisplay=true

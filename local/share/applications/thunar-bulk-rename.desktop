@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bulk Rename
+Comment=Rename Multiple Files
+Exec=thunar --bulk-rename %F
+Icon=org.xfce.thunar
+StartupNotify=true
+Categories=Utility;Core;GTK;Filesystem;
+NoDisplay=true

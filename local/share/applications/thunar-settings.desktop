@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Thunar Preferences
+Comment=Configure the Thunar file manager
+Exec=thunar-settings
+Icon=org.xfce.thunar
+StartupNotify=true
+Categories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;
+NoDisplay=true

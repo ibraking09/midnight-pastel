@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=xgpsspeed
+Exec=xgpsspeed
+Icon=/usr/share/gpsd/icons/gpsd-logo.png
+NoDisplay=true
