@@ -1,7 +1,6 @@
 # Midnight Pastel
 
-My Sway desktop on CachyOS: square windows, pixel-art nights, and settings I can
-change in a text editor.
+A minimal, modular Sway desktop with nighttime pastel colours, pixel-art wallpapers, and native Wayland tools. Built for everyday use, not just screenshots.
 
 [Install](#install) · [Screenshots](#screenshots) · [Keybindings](docs/keybindings.md) ·
 [Wallpapers](#wallpapers)
