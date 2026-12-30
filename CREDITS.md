@@ -34,7 +34,5 @@ wallpaper previews show the pixel-art files credited above.
 
 - `local/bin/appimage` is adapted from `kiri-appimage` in
   [KIRI](https://github.com/ibraking09/kiri) (MIT).
-- `local/share/applications/micro.desktop` is based on the desktop entry shipped
-  with [micro](https://github.com/zyedidia/micro) (MIT).
 - Colour inspiration: [Rosé Pine](https://rosepinetheme.com),
   [Catppuccin](https://catppuccin.com), [Nord](https://www.nordtheme.com).

@@ -104,9 +104,6 @@ done < <(find "$repo/config" -type f -print0 | sort -z)
 put "$repo/local/bin/appimage" "$HOME/.local/bin/appimage"
 for file in "$repo"/local/share/applications/*.desktop; do
     name=${file##*/}
-    if [[ $name == micro.desktop ]] && ! ((apps)); then
-        continue
-    fi
     put "$file" "$HOME/.local/share/applications/$name"
 done
 
@@ -179,6 +176,13 @@ setting $iface cursor-theme Adwaita
 setting org.blueman.general plugin-list "['!StatusNotifierItem']"
 
 if ((apps)); then
+    put "$repo/local/share/gtksourceview-4/styles/midnight-pastel.xml" \
+        "${XDG_DATA_HOME:-$HOME/.local/share}/gtksourceview-4/styles/midnight-pastel.xml"
+    mousepad_view=org.xfce.mousepad.preferences.view
+    setting "$mousepad_view" color-scheme midnight-pastel
+    setting "$mousepad_view" font-name 'JetBrainsMono Nerd Font 11.5'
+    setting "$mousepad_view" use-default-monospace-font false
+
     say "Default applications"
     mimeapps=$HOME/.config/mimeapps.list
     if [[ -e $mimeapps ]] && ! ((dry)); then save "$mimeapps"; fi
@@ -196,8 +200,15 @@ if ((apps)); then
     associate org.gnome.Loupe.desktop image/png image/jpeg image/webp image/gif image/svg+xml
     associate mpv.desktop video/mp4 video/x-matroska video/webm audio/mpeg audio/flac audio/ogg
     associate org.gnome.FileRoller.desktop application/zip application/x-7z-compressed application/x-compressed-tar
-    if command -v micro >/dev/null; then
-        associate micro.desktop text/plain text/markdown application/x-shellscript
+    mousepad=org.xfce.mousepad.desktop
+    associate "$mousepad" text/plain text/markdown text/x-log text/x-python text/x-csrc text/x-chdr \
+        application/x-shellscript application/json application/toml application/yaml application/xml
+
+    old_launcher=$HOME/.local/share/applications/micro.desktop
+    if [[ -f $old_launcher ]] && grep -Fxq 'Exec=kitty -e micro %F' "$old_launcher" &&
+        { ((dry)) || [[ $(xdg-mime query default text/plain) == "$mousepad" ]]; }; then
+        if ! ((dry)); then save "$old_launcher"; fi
+        run rm -f -- "$old_launcher"
     fi
 fi
 

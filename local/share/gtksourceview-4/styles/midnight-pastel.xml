@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<style-scheme id="midnight-pastel" name="Midnight Pastel" version="1.0">
+  <description>Midnight Pastel desktop colors for Mousepad</description>
+
+  <color name="base" value="#191724"/>
+  <color name="surface" value="#26233a"/>
+  <color name="highlight" value="#403957"/>
+  <color name="subtle" value="#908caa"/>
+  <color name="text" value="#e0def4"/>
+  <color name="lavender" value="#c4a7e7"/>
+  <color name="rose" value="#ebbcba"/>
+  <color name="frost" value="#9ccfd8"/>
+  <color name="gold" value="#f6c177"/>
+  <color name="sage" value="#a6da95"/>
+  <color name="love" value="#eb6f92"/>
+
+  <style name="text" foreground="text" background="base"/>
+  <style name="selection" foreground="text" background="highlight"/>
+  <style name="selection-unfocused" foreground="text" background="surface"/>
+  <style name="cursor" foreground="lavender"/>
+  <style name="secondary-cursor" foreground="subtle"/>
+  <style name="current-line" background="surface"/>
+  <style name="line-numbers" foreground="subtle" background="base"/>
+  <style name="current-line-number" foreground="lavender" background="surface"/>
+  <style name="draw-spaces" foreground="subtle"/>
+  <style name="right-margin" foreground="subtle" background="surface"/>
+  <style name="search-match" foreground="base" background="gold"/>
+  <style name="bracket-match" foreground="base" background="lavender"/>
+  <style name="bracket-mismatch" foreground="base" background="love"/>
+
+  <style name="def:comment" foreground="subtle" italic="true"/>
+  <style name="def:constant" foreground="gold"/>
+  <style name="def:string" foreground="sage"/>
+  <style name="def:character" foreground="sage"/>
+  <style name="def:special-char" foreground="rose"/>
+  <style name="def:special-constant" foreground="rose"/>
+  <style name="def:identifier" foreground="frost"/>
+  <style name="def:statement" foreground="lavender"/>
+  <style name="def:type" foreground="frost"/>
+  <style name="def:preprocessor" foreground="rose"/>
+  <style name="def:error" foreground="love" underline="error"/>
+  <style name="def:warning" foreground="gold"/>
+  <style name="def:note" foreground="gold" bold="true"/>
+
+  <style name="def:heading" foreground="lavender" bold="true"/>
+  <style name="def:thematic-break" foreground="subtle"/>
+  <style name="def:emphasis" italic="true"/>
+  <style name="def:strong-emphasis" bold="true"/>
+  <style name="def:inline-code" foreground="rose"/>
+  <style name="def:preformatted-section" foreground="rose"/>
+  <style name="def:list-marker" foreground="lavender"/>
+  <style name="def:link-text" foreground="frost"/>
+  <style name="def:link-symbol" foreground="subtle"/>
+  <style name="def:link-destination" foreground="frost" underline="single"/>
+  <style name="def:net-address" foreground="frost" underline="single"/>
+  <style name="def:insertion" foreground="sage" underline="single"/>
+  <style name="def:deletion" foreground="love" strikethrough="true"/>
+
+  <style name="diff:added-line" foreground="sage"/>
+  <style name="diff:removed-line" foreground="love"/>
+  <style name="diff:changed-line" foreground="gold"/>
+  <style name="diff:diff-file" foreground="lavender" bold="true"/>
+  <style name="diff:location" foreground="frost"/>
+</style-scheme>

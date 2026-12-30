@@ -2,6 +2,8 @@ helium-browser-bin
 mpv
 loupe
 file-roller
+mousepad
+nano
 thunar-archive-plugin
 7zip
 python

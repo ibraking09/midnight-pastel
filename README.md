@@ -33,6 +33,9 @@ When the preview looks right, run `./install.sh`. The default install also
 updates the system (`pacman -Syu --needed`) and backs up any configuration files
 it replaces to `~/.local/state/midnight-pastel/`.
 
+Text files open in Mousepad with Midnight Pastel syntax colours and the same
+JetBrains Mono font as Kitty. Use `nano` for terminal editing.
+
 - `./install.sh --no-apps` skips the optional application packages.
 - `./install.sh --no-packages` runs the desktop setup without installing packages.
 
@@ -88,6 +91,7 @@ for licences.
 | [`config/sway/`](config/sway/) | Sway settings, keybindings, and scripts for menus and capture |
 | [`config/waybar/`](config/waybar/) | Bar modules and styling |
 | [`config/`](config/) | Other app settings, including Fuzzel, Mako, Kitty, Fish and Swaylock |
+| [`local/share/gtksourceview-4/styles/`](local/share/gtksourceview-4/styles/) | Mousepad syntax colours |
 | [`packages/`](packages/) | Package lists for the desktop, optional apps and NVIDIA |
 | [`system/`](system/) | Session startup, greetd/tuigreet login and keyring scripts |
 | [`docs/`](docs/) | Full keyboard reference |
